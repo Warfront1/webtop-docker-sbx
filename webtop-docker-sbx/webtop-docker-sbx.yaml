@@ -1,0 +1,59 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: workload
+displayName: Webtop Desktop (Native)
+description: XFCE and Selkies running directly as a Docker Sandbox workload.
+version: "0.1.0"
+
+provides: ["webtop-desktop"]
+
+capabilities:
+  - type: com.docker.sandbox/sbx@1
+
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          # Pull images into the sandbox's private Docker Engine.
+          - docker.io:443
+          - auth.docker.io:443
+          - registry-1.docker.io:443
+          - production.cloudflare.docker.com:443
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      startup:
+        - command: |
+            mkdir -p /config /tmp/.X11-unix
+            chown agent:agent /config
+            chmod 1777 /tmp/.X11-unix
+          user: "0"
+          description: Prepare desktop runtime directories
+        # Compatibility for sbx runtimes that predate dockerd@1.
+        # Once the target runtime supports dockerd@1, declare that capability
+        # and remove this hook; the runtime makes the socket usable by agent.
+        - command: |
+            if [ -S /var/run/docker.sock ]; then
+              chown root:agent /var/run/docker.sock || true
+              chmod 660 /var/run/docker.sock || true
+            fi
+          user: "0"
+          description: Let the desktop user access the private Docker Engine
+        - command: |
+            if [ -s /tmp/webtop.pid ] && kill -0 "$(cat /tmp/webtop.pid)" 2>/dev/null; then
+              exit 0
+            fi
+            nohup /usr/local/bin/start-webtop >/tmp/webtop.log 2>&1 &
+            echo $! >/tmp/webtop.pid
+          user: agent
+          background: true
+          description: Start XFCE through Selkies
+
+  - type: com.docker.sandbox/long-running@1
+
+  - type: com.docker.sandbox/volume@1
+    config:
+      path: /dev/shm
+      size: 1g
+      tmpfs: true
+      mode: "1777"
