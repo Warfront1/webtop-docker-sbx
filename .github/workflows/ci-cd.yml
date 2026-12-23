@@ -28,7 +28,7 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
         if: github.ref == 'refs/heads/main'
 
-      - name: Build (and push on main)
+      - name: Build base (and push on main)
         shell: bash
         run: |
           if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
@@ -46,3 +46,62 @@ jobs:
               -f base/base.yaml \
               base
           fi
+
+      - name: Build mixins (and push on main)
+        shell: bash
+        run: |
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            SHORT_SHA=${GITHUB_SHA::7}
+            base_image=${DOCKER_REPO}:sha-${SHORT_SHA}
+          else
+            # Pull requests validate mixins against the published base.
+            base_image=docker.io/warfront1pub/webtop-docker-sbx:latest
+          fi
+          for mixin in mixins/*; do
+            [ -d "${mixin}" ] || continue
+            name=${mixin##*/}
+            [ -f "${mixin}/${name}.yaml" ] || continue
+            mixin_repo="${{ vars.DOCKER_USERNAME }}/webtop-${name}-mixin"
+            mixin_args=()
+            if [ -f "${mixin}/${name}.dockerfile" ]; then
+              mixin_args+=(--build-arg "BASE_IMAGE=${base_image}")
+            fi
+            if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+              mixin_args+=(-t "${mixin_repo}:sha-${SHORT_SHA}" -t "${mixin_repo}:latest" --push)
+            fi
+            docker buildx build \
+              --platform linux/amd64,linux/arm64 \
+              -f "${mixin}/${name}.yaml" \
+              "${mixin_args[@]}" \
+              "${mixin}"
+          done
+
+      # Sets resolve published components, so they are only built on main and
+      # after every mixin has been published.
+      - name: Build variants (and push on main)
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          SHORT_SHA=${GITHUB_SHA::7}
+          base_image=${DOCKER_REPO}:sha-${SHORT_SHA}
+          for variant in variants/*; do
+            [ -d "${variant}" ] || continue
+            name=${variant##*/}
+            set_file="${variant}/webtop-${name}.yaml"
+            [ -f "${set_file}" ] || continue
+            variant_repo="${{ vars.DOCKER_USERNAME }}/webtop-${name}"
+            set_args=(--build-arg "base_ref=${base_image}")
+            while IFS= read -r ref_arg; do
+              component=${ref_arg%_mixin_ref}
+              component=${component//_/-}
+              set_args+=(--build-arg "${ref_arg}=${{ vars.DOCKER_USERNAME }}/webtop-${component}-mixin:sha-${SHORT_SHA}")
+            done < <(grep -oE 'kit\.args\.[a-z0-9_]+_mixin_ref' "${set_file}" | sed 's/.*\.//' | sort -u)
+            docker buildx build \
+              --platform linux/amd64,linux/arm64 \
+              -f "${set_file}" \
+              "${set_args[@]}" \
+              -t "${variant_repo}:sha-${SHORT_SHA}" \
+              -t "${variant_repo}:latest" \
+              --push \
+              "${variant}"
+          done
