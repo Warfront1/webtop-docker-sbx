@@ -35,14 +35,14 @@ jobs:
             SHORT_SHA=${GITHUB_SHA::7}
             docker buildx build \
               --platform linux/amd64,linux/arm64 \
-              -f webtop-docker-sbx/webtop-docker-sbx.yaml \
+              -f base/base.yaml \
               -t ${DOCKER_REPO}:sha-${SHORT_SHA} \
               -t ${DOCKER_REPO}:latest \
               --push \
-              webtop-docker-sbx
+              base
           else
             docker buildx build \
               --platform linux/amd64,linux/arm64 \
-              -f webtop-docker-sbx/webtop-docker-sbx.yaml \
-              webtop-docker-sbx
+              -f base/base.yaml \
+              base
           fi

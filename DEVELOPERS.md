@@ -7,16 +7,16 @@
 
 ## Layout
 
-- `webtop-docker-sbx/webtop-docker-sbx.dockerfile` — image contents and Docker toolset.
-- `webtop-docker-sbx/webtop-docker-sbx.yaml` — Docker Sandbox v3 workload descriptor.
-- `webtop-docker-sbx/start-webtop.sh` — launches XFCE through Selkies without `/init`.
+- `base/base.dockerfile` — image contents and Docker toolset.
+- `base/base.yaml` — Docker Sandbox v3 workload descriptor.
+- `base/start-webtop.sh` — launches XFCE through Selkies without `/init`.
 
 ## Test
 
 ```powershell
 $env:SBX_KIT_BUILDER = "sandbox"
 sbx run --name webtop-dev --publish 127.0.0.1:3001:3001 `
-  ./webtop-docker-sbx C:\path\to\workspace
+  ./base C:\path\to\workspace
 ```
 
 Verify the desktop opens and a terminal starts Bash. Then run inside that terminal:
