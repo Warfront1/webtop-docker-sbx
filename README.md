@@ -15,6 +15,24 @@ sbx run --name webtop --publish 127.0.0.1:3001:3001 docker.io/warfront1pub/webto
 
 Open [https://localhost:3001](https://localhost:3001); the self-signed certificate warning is expected.
 
+## Variants
+
+| Variant | Image | Description |
+| --- | --- | --- |
+| OpenCode | `docker.io/warfront1pub/webtop-opencode:latest` | Adds the OpenCode CLI. |
+
+<details>
+<summary>OpenCode</summary>
+
+```bash
+sbx run --name webtop-opencode --publish 127.0.0.1:3002:3001 docker.io/warfront1pub/webtop-opencode:latest
+```
+
+Open [https://localhost:3002](https://localhost:3002), then run `opencode` in a terminal and use `/connect` to configure a provider.
+The variant adds no OpenCode-specific network access; provider and model-catalog endpoints require approval.
+
+</details>
+
 ## Security
 
 Keep desktop publishing on `127.0.0.1`. The desktop has no authentication and must not be exposed to a LAN or the internet. Docker access is root-equivalent only inside the sandbox; the host Docker socket is not mounted.

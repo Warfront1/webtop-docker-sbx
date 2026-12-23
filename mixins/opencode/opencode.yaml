@@ -1,0 +1,21 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: OpenCode
+description: OpenCode CLI.
+version: "0.1.0"
+
+args:
+  version:
+    default: "2.6.7"
+    buildArg: OPENCODE_VERSION
+  checksum_amd64:
+    default: "528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217"
+    buildArg: OPENCODE_SHA256_AMD64
+  checksum_arm64:
+    default: "0dfa90d9c80b232d017b6d14432306e47ed491eb9e99efdf2a8c2b4e261ee184"
+    buildArg: OPENCODE_SHA256_ARM64
+
+provides:
+  - opencode@${{ kit.args.version }}
+  - com.docker.kit.cmd/opencode@${{ kit.args.version }}
