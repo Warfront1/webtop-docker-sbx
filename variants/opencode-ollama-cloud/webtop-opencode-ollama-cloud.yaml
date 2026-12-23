@@ -1,0 +1,24 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: set
+displayName: Webtop Desktop (OpenCode + Ollama Cloud)
+description: XFCE, Selkies, OpenCode, and Ollama Cloud running directly as a Docker Sandbox workload.
+version: "0.1.0"
+
+provides: ["webtop-opencode-ollama-cloud"]
+
+args:
+  base_ref:
+    default: docker.io/warfront1pub/webtop-docker-sbx:latest
+    buildArg: BASE_REF
+  opencode_mixin_ref:
+    default: docker.io/warfront1pub/webtop-opencode-mixin:latest
+    buildArg: OPENCODE_MIXIN_REF
+  ollama_cloud_mixin_ref:
+    default: docker.io/warfront1pub/webtop-ollama-cloud-mixin:latest
+    buildArg: OLLAMA_CLOUD_MIXIN_REF
+
+kits:
+  - ref: "${{ kit.args.base_ref }}"
+  - ref: "${{ kit.args.opencode_mixin_ref }}"
+  - ref: "${{ kit.args.ollama_cloud_mixin_ref }}"

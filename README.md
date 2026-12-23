@@ -20,6 +20,7 @@ Open [https://localhost:3001](https://localhost:3001); the self-signed certifica
 | Variant | Image | Description |
 | --- | --- | --- |
 | OpenCode | `docker.io/warfront1pub/webtop-opencode:latest` | Adds the OpenCode CLI. |
+| OpenCode + Ollama Cloud | `docker.io/warfront1pub/webtop-opencode-ollama-cloud:latest` | Adds OpenCode with Ollama Cloud as the default provider. |
 
 <details>
 <summary>OpenCode</summary>
@@ -30,6 +31,23 @@ sbx run --name webtop-opencode --publish 127.0.0.1:3002:3001 docker.io/warfront1
 
 Open [https://localhost:3002](https://localhost:3002), then run `opencode` in a terminal and use `/connect` to configure a provider.
 The variant adds no OpenCode-specific network access; provider and model-catalog endpoints require approval.
+
+</details>
+
+<details>
+<summary>OpenCode + Ollama Cloud</summary>
+
+Store your Ollama Cloud API key once:
+
+```bash
+sbx secret set ollama-cloud
+```
+
+```bash
+sbx run --name webtop-opencode-ollama-cloud --publish 127.0.0.1:3003:3001 docker.io/warfront1pub/webtop-opencode-ollama-cloud:latest
+```
+
+Open [https://localhost:3003](https://localhost:3003), then run `opencode` in a terminal. The default model is `ollama-cloud/ergo`; the API key stays in your OS keychain and is injected by the sandbox proxy.
 
 </details>
 
