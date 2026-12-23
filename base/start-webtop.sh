@@ -3,6 +3,7 @@ set -euo pipefail
 
 export HOME=/config
 export SHELL=/bin/bash
+export LC_ALL=C.UTF-8
 export DISPLAY=:1
 export XDG_RUNTIME_DIR="$HOME/.XDG"
 export XAUTHORITY="$XDG_RUNTIME_DIR/Xauthority"
