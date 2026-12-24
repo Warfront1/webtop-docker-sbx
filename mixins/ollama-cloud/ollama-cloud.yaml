@@ -43,24 +43,18 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
-        # /config may be root-owned before the base startup hook runs.
         - command: |
             set -e
-            install -d -m 0755 -o agent -g agent /config/.config/opencode
-          user: "0"
-          description: Prepare the OpenCode configuration directory
-      files:
-        # Seed the model before OpenCode starts. Webtop uses /config as HOME.
-        # overwrite: false preserves any later user edits.
-        - path: /config/.config/opencode/opencode.json
-          content: |
+            trap 'rm -f /tmp/ollama-cloud-opencode.json' 0
+            cat > /tmp/ollama-cloud-opencode.json <<'JSON'
             {
               "$schema": "https://opencode.ai/config.json",
               "model": "${{ kit.args.model }}"
             }
-          mode: "0644"
-          overwrite: false
-          description: Set the default OpenCode model to Ollama Cloud
+            JSON
+            /usr/local/bin/opencode-config-merge /tmp/ollama-cloud-opencode.json
+          user: "0"
+          description: Configure OpenCode to use Ollama Cloud
 
   - type: com.docker.sandbox/agent-context@1
     config:

@@ -9,7 +9,9 @@ ARG TARGETARCH
 
 # The desktop session uses /config as HOME, so install the CLI system-wide.
 USER root
+COPY opencode-config-merge.sh /usr/local/bin/opencode-config-merge
 RUN set -eux; \
+    chmod 0755 /usr/local/bin/opencode-config-merge; \
     case "${TARGETARCH}" in \
       amd64) target=x64; checksum="${OPENCODE_SHA256_AMD64}" ;; \
       arm64) target=arm64; checksum="${OPENCODE_SHA256_ARM64}" ;; \
