@@ -10,7 +10,7 @@ A disposable Linux desktop accessible through your browser, isolated by [Docker 
 
 ```bash
 # Tip: Before running the command, `cd` into the directory you want to mount as the workspace.
-sbx run --name webtop --publish 127.0.0.1:3001:3001 docker.io/warfront1pub/webtop-docker-sbx:latest
+sbx run --name webtop --publish 127.0.0.1:3001:3001 --pull always docker.io/warfront1pub/webtop-docker-sbx:latest
 ```
 
 Open [https://localhost:3001](https://localhost:3001); the self-signed certificate warning is expected.
@@ -26,7 +26,7 @@ Open [https://localhost:3001](https://localhost:3001); the self-signed certifica
 <summary>OpenCode</summary>
 
 ```bash
-sbx run --name webtop-opencode --publish 127.0.0.1:3002:3001 docker.io/warfront1pub/webtop-opencode:latest
+sbx run --name webtop-opencode --publish 127.0.0.1:3002:3001 --pull always docker.io/warfront1pub/webtop-opencode:latest
 ```
 
 Open [https://localhost:3002](https://localhost:3002), then run `opencode` in a terminal and use `/connect` to configure a provider.
@@ -44,7 +44,7 @@ sbx secret set ollama-cloud
 ```
 
 ```bash
-sbx run --name webtop-opencode-ollama-cloud --publish 127.0.0.1:3003:3001 docker.io/warfront1pub/webtop-opencode-ollama-cloud:latest
+sbx run --name webtop-opencode-ollama-cloud --publish 127.0.0.1:3003:3001 --pull always docker.io/warfront1pub/webtop-opencode-ollama-cloud:latest
 ```
 
 Open [https://localhost:3003](https://localhost:3003), then run `opencode` in a terminal. The default model is `ollama-cloud/ergo`; the API key stays in your OS keychain and is injected by the sandbox proxy.
