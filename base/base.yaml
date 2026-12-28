@@ -40,7 +40,9 @@ capabilities:
           user: "0"
           description: Let the desktop user access the private Docker Engine
         - command: |
-            if [ -s /tmp/webtop.pid ] && kill -0 "$(cat /tmp/webtop.pid)" 2>/dev/null; then
+            pid="$(cat /tmp/webtop.pid 2>/dev/null || true)"
+            if [ -n "$pid" ] && [ -r "/proc/$pid/cmdline" ] \
+              && tr '\0' ' ' <"/proc/$pid/cmdline" | grep -q 'selkies session'; then
               exit 0
             fi
             nohup /usr/local/bin/start-webtop >/tmp/webtop.log 2>&1 &
