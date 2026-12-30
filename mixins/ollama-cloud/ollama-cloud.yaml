@@ -57,7 +57,8 @@ capabilities:
           description: Configure OpenCode to use Ollama Cloud
 
   - type: com.docker.sandbox/agent-context@1
-    config:
+    optional: true
+    config: &agent-context
       content: |
         ## Ollama Cloud
 
@@ -66,3 +67,7 @@ capabilities:
         sandbox is a proxy-managed sentinel, not the real key — the host-side
         proxy substitutes the real credential into requests to ollama.com.
         Never ask the user for their API key; it is already wired.
+
+  - type: com.docker.sandbox/agent-context@2
+    optional: true
+    config: *agent-context
