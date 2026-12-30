@@ -24,21 +24,21 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
-        - command: mkdir -p /config/.config/opencode && chown agent:agent /config/.config /config/.config/opencode
+        - command: mkdir -p /config/.config/opencode /home/agent/.config/opencode && chown agent:agent /config/.config /config/.config/opencode /home/agent/.config /home/agent/.config/opencode
           user: "0"
-          description: Ensure the desktop OpenCode config directory is agent-owned
+          description: Ensure the OpenCode config directories are agent-owned
 
   - type: com.docker.sandbox/agent-skills@1
     optional: true
     config:
-      path: /config/.config/opencode/skills
+      path: /home/agent/.config/opencode/skills
       mode: readonly
 
   - type: com.docker.sandbox/agent-context@1
     optional: true
     config: &agent-context
       filename: AGENTS.md
-      directory: /config/.config/opencode
+      directory: /home/agent/.config/opencode
 
   - type: com.docker.sandbox/agent-context@2
     optional: true

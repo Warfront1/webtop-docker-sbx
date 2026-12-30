@@ -2,6 +2,10 @@
 set -euo pipefail
 
 export HOME=/config
+# Agent context and skills stay in the runtime's agent home.
+# Webtop's OpenCode settings remain in the desktop config directory.
+export OPENCODE_CONFIG_DIR=/home/agent/.config/opencode
+export OPENCODE_CONFIG=/config/.config/opencode/opencode.json
 export SHELL=/bin/bash
 export LC_ALL=C.UTF-8
 export DISPLAY=:1
